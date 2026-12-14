@@ -1,0 +1,12 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+config/name="FRUIT RUN NEXT GEN"
+run/main_scene="res://scenes/main.tscn"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.025, 0.09, 0.075, 1)

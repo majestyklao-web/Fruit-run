@@ -121,13 +121,62 @@ func _build_player() -> void:
 	player_visual = Node3D.new()
 	player.add_child(player_visual)
 
-	_make_player_part("Body", CapsuleMesh.new(), Vector3(0, 1.25, 0), Vector3(0.72, 1.0, 0.52), Color(0.10, 0.55, 0.78))
+	_make_player_part("Combat suit", CapsuleMesh.new(), Vector3(0, 1.25, 0), Vector3(0.72, 1.0, 0.52), Color(0.055, 0.075, 0.095))
 	_make_player_part("Head", SphereMesh.new(), Vector3(0, 2.15, -0.03), Vector3(0.55, 0.58, 0.52), Color(0.72, 0.43, 0.25))
 	_make_player_part("Hair", SphereMesh.new(), Vector3(0, 2.42, 0.02), Vector3(0.58, 0.30, 0.55), Color(0.08, 0.045, 0.03))
 	left_leg = _make_player_part("Left leg", CapsuleMesh.new(), Vector3(-0.22, 0.48, 0), Vector3(0.24, 0.65, 0.25), Color(0.12, 0.16, 0.24))
 	right_leg = _make_player_part("Right leg", CapsuleMesh.new(), Vector3(0.22, 0.48, 0), Vector3(0.24, 0.65, 0.25), Color(0.12, 0.16, 0.24))
 	left_arm = _make_player_part("Left arm", CapsuleMesh.new(), Vector3(-0.52, 1.35, 0), Vector3(0.19, 0.65, 0.19), Color(0.72, 0.43, 0.25))
 	right_arm = _make_player_part("Right arm", CapsuleMesh.new(), Vector3(0.52, 1.35, 0), Vector3(0.19, 0.65, 0.19), Color(0.72, 0.43, 0.25))
+
+
+func _build_combat_outfit() -> void:
+	# Prototype de tenue tactique : silhouette légère pour préserver l'animation.
+	var dark := Color(0.035, 0.05, 0.065)
+	var armor := Color(0.12, 0.16, 0.19)
+	var trim := Color(0.92, 0.55, 0.12)
+	var metal := Color(0.30, 0.36, 0.39)
+
+	# Plastron et sangles frontales.
+	var chest := BoxMesh.new()
+	chest.size = Vector3(0.78, 0.48, 0.16)
+	_make_player_part("Tactical chest plate", chest, Vector3(0, 1.48, -0.285), Vector3.ONE, armor)
+	var strap_left := BoxMesh.new()
+	strap_left.size = Vector3(0.10, 0.62, 0.10)
+	_make_player_part("Left vest strap", strap_left, Vector3(-0.23, 1.48, -0.30), Vector3.ONE, dark)
+	var strap_right := BoxMesh.new()
+	strap_right.size = Vector3(0.10, 0.62, 0.10)
+	_make_player_part("Right vest strap", strap_right, Vector3(0.23, 1.48, -0.30), Vector3.ONE, dark)
+
+	# Épaulières et protections des avant-bras.
+	_make_player_part("Left shoulder pad", SphereMesh.new(), Vector3(-0.52, 1.67, -0.02), Vector3(0.29, 0.22, 0.27), armor)
+	_make_player_part("Right shoulder pad", SphereMesh.new(), Vector3(0.52, 1.67, -0.02), Vector3(0.29, 0.22, 0.27), armor)
+	_make_player_part("Left forearm guard", CapsuleMesh.new(), Vector3(-0.57, 1.08, -0.04), Vector3(0.22, 0.38, 0.22), dark)
+	_make_player_part("Right forearm guard", CapsuleMesh.new(), Vector3(0.57, 1.08, -0.04), Vector3(0.22, 0.38, 0.22), dark)
+
+	# Ceinture, poches, genouillères et bottes.
+	var belt := BoxMesh.new()
+	belt.size = Vector3(0.66, 0.13, 0.42)
+	_make_player_part("Utility belt", belt, Vector3(0, 0.88, 0), Vector3.ONE, dark)
+	var buckle := BoxMesh.new()
+	buckle.size = Vector3(0.16, 0.12, 0.045)
+	_make_player_part("Amber belt buckle", buckle, Vector3(0, 0.88, -0.23), Vector3.ONE, trim)
+	_make_player_part("Left knee pad", SphereMesh.new(), Vector3(-0.22, 0.31, -0.13), Vector3(0.27, 0.20, 0.15), armor)
+	_make_player_part("Right knee pad", SphereMesh.new(), Vector3(0.22, 0.31, -0.13), Vector3(0.27, 0.20, 0.15), armor)
+	var boot_mesh := BoxMesh.new()
+	boot_mesh.size = Vector3(0.32, 0.18, 0.48)
+	_make_player_part("Left combat boot", boot_mesh, Vector3(-0.22, 0.10, -0.12), Vector3.ONE, dark)
+	_make_player_part("Right combat boot", boot_mesh, Vector3(0.22, 0.10, -0.12), Vector3.ONE, dark)
+	_make_player_part("Left boot accent", SphereMesh.new(), Vector3(-0.22, 0.15, -0.31), Vector3(0.18, 0.055, 0.06), trim)
+	_make_player_part("Right boot accent", SphereMesh.new(), Vector3(0.22, 0.15, -0.31), Vector3(0.18, 0.055, 0.06), trim)
+
+	# Casque audio et mèches/tresses stylisées conservés autour de la tête.
+	_make_player_part("Left headphone", SphereMesh.new(), Vector3(-0.29, 2.14, -0.02), Vector3(0.16, 0.22, 0.18), metal)
+	_make_player_part("Right headphone", SphereMesh.new(), Vector3(0.29, 2.14, -0.02), Vector3(0.16, 0.22, 0.18), metal)
+	for braid_index in range(4):
+		var side := -1.0 if braid_index < 2 else 1.0
+		var offset := float(braid_index % 2) * 0.16
+		_make_player_part("Braided lock %d" % braid_index, CapsuleMesh.new(), Vector3(side * (0.30 + offset * 0.35), 1.94 - offset * 0.25, 0.08), Vector3(0.075, 0.34, 0.075), Color(0.045, 0.025, 0.02))
 
 func _make_player_part(label: String, mesh: PrimitiveMesh, pos: Vector3, scale_value: Vector3, color: Color) -> MeshInstance3D:
 	var part := MeshInstance3D.new()

@@ -21,6 +21,8 @@ var score := 0
 var game_over := false
 var game_started := false
 var menu_layer: CanvasLayer
+var menu_panel: VBoxContainer
+var selected_character := "Sprinter"
 var jump_time := 0.0
 var slide_time := 0.0
 var objects: Array[Node3D] = []
@@ -207,49 +209,76 @@ func _build_hud() -> void:
 func _build_menu() -> void:
 	menu_layer = CanvasLayer.new()
 	add_child(menu_layer)
-
 	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.015, 0.055, 0.045, 0.94)
+	backdrop.color = Color(0.015, 0.055, 0.045, 0.96)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu_layer.add_child(backdrop)
+	_show_main_menu()
 
-	var panel := VBoxContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position = Vector2(-160, -145)
-	panel.size = Vector2(320, 290)
-	panel.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_theme_constant_override("separation", 22)
-	menu_layer.add_child(panel)
-
+func _make_menu_panel(title_text: String, subtitle_text: String) -> void:
+	if is_instance_valid(menu_panel):
+		menu_panel.queue_free()
+	menu_panel = VBoxContainer.new()
+	menu_panel.set_anchors_preset(Control.PRESET_CENTER)
+	menu_panel.position = Vector2(-165, -250)
+	menu_panel.size = Vector2(330, 500)
+	menu_panel.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_panel.add_theme_constant_override("separation", 14)
+	menu_layer.add_child(menu_panel)
 	var title := Label.new()
-	title.text = "FRUIT RUN"
+	title.text = title_text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_font_size_override("font_size", 34)
 	title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.18))
-	panel.add_child(title)
-
+	menu_panel.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "COURS • RÉCOLTE • COMBATS"
+	subtitle.text = subtitle_text
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 15)
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.add_theme_font_size_override("font_size", 14)
 	subtitle.add_theme_color_override("font_color", Color(0.88, 0.96, 0.90))
-	panel.add_child(subtitle)
+	menu_panel.add_child(subtitle)
 
-	var play_button := Button.new()
-	play_button.text = "JOUER"
-	play_button.custom_minimum_size = Vector2(260, 68)
-	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	play_button.add_theme_font_size_override("font_size", 25)
-	play_button.pressed.connect(_start_run)
-	panel.add_child(play_button)
+func _add_menu_button(label_text: String, callback: Callable, is_disabled: bool = false) -> void:
+	var button := Button.new()
+	button.text = label_text
+	button.custom_minimum_size = Vector2(290, 54)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.add_theme_font_size_override("font_size", 18)
+	button.disabled = is_disabled
+	button.pressed.connect(callback)
+	menu_panel.add_child(button)
 
-	var hint := Label.new()
-	hint.text = "Glisse à gauche ou à droite pour changer de voie"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.add_theme_font_size_override("font_size", 13)
-	hint.add_theme_color_override("font_color", Color(0.72, 0.83, 0.76))
-	panel.add_child(hint)
+func _show_main_menu() -> void:
+	_make_menu_panel("FRUIT RUN", "COURS • RÉCOLTE • COMBATS")
+	_add_menu_button("JOUER", _start_run)
+	_add_menu_button("PERSONNAGES", _show_character_menu)
+	_add_menu_button("RÉCOMPENSE QUOTIDIENNE", _show_daily_menu)
+	_add_menu_button("RÉCOMPENSES PUBLICITAIRES", _show_ads_menu)
+
+func _show_character_menu() -> void:
+	_make_menu_panel("PERSONNAGES", "Personnage choisi : " + selected_character)
+	_add_menu_button("SPRINTER • DISPONIBLE", func(): _select_character("Sprinter"))
+	_add_menu_button("RENARD • DISPONIBLE", func(): _select_character("Renard"))
+	_add_menu_button("TIGRE • 10 récompenses", Callable(), true)
+	_add_menu_button("DRAGON • 10 récompenses", Callable(), true)
+	_add_menu_button("PHÉNIX • 20 récompenses", Callable(), true)
+	_add_menu_button("MALIBOU • LÉGENDAIRE", Callable(), true)
+	_add_menu_button("RETOUR", _show_main_menu)
+
+func _select_character(character_name: String) -> void:
+	selected_character = character_name
+	_show_character_menu()
+
+func _show_daily_menu() -> void:
+	_make_menu_panel("CADEAU QUOTIDIEN", "Une récompense chaque jour de connexion.")
+	_add_menu_button("RÉCOMPENSE BIENTÔT DISPONIBLE", Callable(), true)
+	_add_menu_button("RETOUR", _show_main_menu)
+
+func _show_ads_menu() -> void:
+	_make_menu_panel("RÉCOMPENSES PUBLICITAIRES", "Regarde une publicité volontaire pour gagner des bonus.")
+	_add_menu_button("PUBLICITÉS EN COURS D'INTÉGRATION", Callable(), true)
+	_add_menu_button("RETOUR", _show_main_menu)
 
 func _start_run() -> void:
 	if game_started:

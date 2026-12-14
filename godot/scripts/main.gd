@@ -40,7 +40,10 @@ func _build_world() -> void:
 	env.sky.sky_material = ProceduralSkyMaterial.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.58, 0.78, 0.69)
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.85
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.55, 0.72, 0.62)
+	env.fog_density = 0.006
 	world.environment = env
 	add_child(world)
 
@@ -57,25 +60,59 @@ func _build_world() -> void:
 	camera.look_at(Vector3(0, 1.0, -5), Vector3.UP)
 	camera.current = true
 
-	_make_box("Jungle path", Vector3(7.2, 0.25, 90), Vector3(0, -0.2, -34), Color(0.20, 0.31, 0.20))
+	_make_box("Jungle path", Vector3(7.2, 0.25, 90), Vector3(0, -0.2, -34), Color(0.25, 0.29, 0.18))
+	_make_box("Left jungle ground", Vector3(7.0, 0.32, 90), Vector3(-7.0, -0.28, -34), Color(0.10, 0.23, 0.12))
+	_make_box("Right jungle ground", Vector3(7.0, 0.32, 90), Vector3(7.0, -0.28, -34), Color(0.10, 0.23, 0.12))
 	for x in [-1.0, 1.0]:
-		_make_box("Lane marker", Vector3(0.035, 0.02, 90), Vector3(x, -0.055, -34), Color(0.82, 0.78, 0.47))
+		_make_box("Lane marker", Vector3(0.045, 0.025, 90), Vector3(x, -0.055, -34), Color(0.95, 0.82, 0.43))
 	for side in [-1, 1]:
 		for i in range(12):
 			var z := -float(i) * 7.5
-			_make_tree(Vector3(float(side) * (5.0 + float(i % 3) * 0.5), 0, z))
+			var tree_x := float(side) * (5.0 + float(i % 3) * 0.5)
+			_make_tree(Vector3(tree_x, 0, z))
+			_make_rock(Vector3(float(side) * (3.9 + float(i % 2) * 0.35), 0, z - 2.4))
+			_make_undergrowth(Vector3(float(side) * (4.0 + float(i % 3) * 0.25), 0, z - 3.8))
 
 func _make_tree(pos: Vector3) -> void:
-	_make_cylinder("Tree trunk", 0.28, 3.2, pos + Vector3(0, 1.6, 0), Color(0.28, 0.16, 0.09))
-	var crown := MeshInstance3D.new()
+	_make_cylinder("Tree trunk", 0.32, 3.8, pos + Vector3(0, 1.9, 0), Color(0.25, 0.13, 0.075))
+	_make_leaf_cluster(pos + Vector3(0, 3.2, 0), Vector3(1.25, 1.2, 1.05), Color(0.07, 0.30, 0.13))
+	_make_leaf_cluster(pos + Vector3(-0.72, 3.55, -0.18), Vector3(0.85, 0.85, 0.8), Color(0.10, 0.39, 0.16))
+	_make_leaf_cluster(pos + Vector3(0.68, 3.7, 0.22), Vector3(0.92, 0.9, 0.82), Color(0.13, 0.43, 0.18))
+	_make_leaf_cluster(pos + Vector3(0.0, 4.25, 0.0), Vector3(0.78, 0.78, 0.72), Color(0.18, 0.48, 0.20))
+
+func _make_leaf_cluster(pos: Vector3, leaf_scale: Vector3, color: Color) -> void:
+	var leaf := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
-	mesh.radius = 1.35
-	mesh.height = 2.7
-	crown.mesh = mesh
-	crown.position = pos + Vector3(0, 3.4, 0)
-	crown.scale = Vector3(1.0, 1.15, 0.9)
-	crown.material_override = _mat(Color(0.08, 0.34, 0.16), 0.0, 0.95)
-	add_child(crown)
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	leaf.mesh = mesh
+	leaf.position = pos
+	leaf.scale = leaf_scale
+	leaf.material_override = _mat(color, 0.0, 0.92)
+	add_child(leaf)
+
+func _make_rock(pos: Vector3) -> void:
+	var rock := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.55
+	mesh.height = 0.85
+	rock.mesh = mesh
+	rock.position = pos + Vector3(0, 0.25, 0)
+	rock.scale = Vector3(1.2, 0.72, 0.9)
+	rock.material_override = _mat(Color(0.28, 0.34, 0.27), 0.0, 1.0)
+	add_child(rock)
+
+func _make_undergrowth(pos: Vector3) -> void:
+	for i in range(3):
+		var bush := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.48
+		mesh.height = 0.9
+		bush.mesh = mesh
+		bush.position = pos + Vector3((float(i) - 1.0) * 0.42, 0.38, float(i % 2) * 0.28)
+		bush.scale = Vector3(1.0, 0.72, 0.85)
+		bush.material_override = _mat(Color(0.08 + float(i) * 0.025, 0.27 + float(i) * 0.035, 0.11), 0.0, 0.95)
+		add_child(bush)
 
 func _build_player() -> void:
 	player = Node3D.new()

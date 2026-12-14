@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#fff6a1"/><stop offset=".35" stop-color="#ffcf25"/><stop offset=".72" stop-color="#f07800"/><stop offset="1" stop-color="#8b3100"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#042d21"/><stop offset=".55" stop-color="#087b46"/><stop offset="1" stop-color="#001b24"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f9ffff"/><stop offset=".45" stop-color="#2798ec"/><stop offset="1" stop-color="#102e88"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".8"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="92" fill="#090b12"/>
+<rect x="13" y="13" width="486" height="486" rx="82" fill="url(#bg)" stroke="url(#gold)" stroke-width="12"/>
+<path d="M25 300 Q70 130 180 115 Q270 35 365 130 Q460 150 490 300 L490 480 L25 480Z" fill="#0b5d38" opacity=".55"/>
+<!-- boss silhouette -->
+<g transform="translate(55 102)" filter="url(#shadow)">
+ <path d="M8 38 L18 5 L43 23 L70 0 L83 32 L112 40 L96 69 L105 104 L73 99 L51 126 L30 100 L0 105 L9 73Z" fill="#202633" stroke="#9b9fa9" stroke-width="6"/>
+ <path d="M24 55 L43 48 M66 48 L85 55" stroke="#ff2d25" stroke-width="12" stroke-linecap="round"/>
+ <path d="M34 82 Q54 96 76 82" fill="none" stroke="#ff7c35" stroke-width="7"/>
+</g>
+<!-- Malibou action figure -->
+<g filter="url(#shadow)">
+ <path d="M188 160 Q205 94 275 91 Q345 94 359 160 L344 224 Q320 250 255 248 Q199 238 188 160Z" fill="#8d4b2b" stroke="#f1b77d" stroke-width="5"/>
+ <!-- braids -->
+ <path d="M190 150 Q183 68 250 50 Q318 28 357 102 L350 145 Q332 105 308 98 Q276 125 242 96 Q220 133 190 150Z" fill="#171116" stroke="#050509" stroke-width="8"/>
+ <g stroke="#8a5738" stroke-width="6" stroke-linecap="round"><path d="M214 83 L203 139 L194 185"/><path d="M236 66 L228 125 L218 180"/><path d="M260 58 L255 120 L249 177"/><path d="M284 58 L288 122 L292 180"/><path d="M309 68 L321 128 L329 183"/></g>
+ <!-- headphones -->
+ <path d="M178 157 Q165 48 272 35 Q379 37 369 158" fill="none" stroke="#080b12" stroke-width="19"/>
+ <rect x="160" y="135" width="43" height="103" rx="19" fill="#111722" stroke="#8b929d" stroke-width="7"/>
+ <rect x="350" y="135" width="43" height="103" rx="19" fill="#111722" stroke="#8b929d" stroke-width="7"/>
+ <!-- face -->
+ <path d="M219 161 Q240 145 258 158 M293 158 Q315 145 334 161" fill="none" stroke="#24140f" stroke-width="8" stroke-linecap="round"/>
+ <ellipse cx="246" cy="174" rx="8" ry="6" fill="#fff"/><ellipse cx="309" cy="174" rx="8" ry="6" fill="#fff"/>
+ <path d="M271 177 L263 205 L282 207" fill="none" stroke="#5e2d1e" stroke-width="5" stroke-linecap="round"/>
+ <path d="M246 222 Q276 245 309 220" fill="none" stroke="#4b1e18" stroke-width="7" stroke-linecap="round"/>
+ <!-- jersey -->
+ <path d="M212 244 L174 264 L127 347 L175 371 L203 331 L194 444 L344 444 L337 329 L369 369 L416 344 L363 263 L330 244 Q277 274 212 244Z" fill="#f7f8f4" stroke="#10284b" stroke-width="8"/>
+ <path d="M183 273 L151 341 L177 353 L209 294 M355 273 L394 340 L368 354 L334 294" fill="none" stroke="#e52e36" stroke-width="22"/>
+ <path d="M224 257 L247 285 L273 258 L298 285 L322 257" fill="none" stroke="#1767ad" stroke-width="15"/>
+ <!-- arms and fists -->
+ <path d="M184 267 Q140 245 112 214 L83 175" fill="none" stroke="#8d4b2b" stroke-width="37" stroke-linecap="round"/>
+ <circle cx="78" cy="165" r="28" fill="#9c5734" stroke="#f0b37d" stroke-width="5"/>
+ <path d="M345 268 Q389 246 409 213 L429 183" fill="none" stroke="#8d4b2b" stroke-width="38" stroke-linecap="round"/>
+ <circle cx="437" cy="165" r="33" fill="#a35a34" stroke="#f2bc80" stroke-width="5"/>
+</g>
+<!-- fruits -->
+<g filter="url(#shadow)">
+ <path d="M47 366 Q30 334 58 319 Q88 304 104 334 Q119 364 88 390 Q61 391 47 366Z" fill="#ed2831" stroke="#ffd05a" stroke-width="5"/>
+ <path d="M62 322 L55 301 L76 315 L93 298 L91 323" fill="#44d15b" stroke="#b5ff70" stroke-width="5"/>
+ <circle cx="454" cy="354" r="12" fill="#8b42df"/><circle cx="432" cy="371" r="12" fill="#a44be9"/><circle cx="457" cy="390" r="12" fill="#7626be"/><circle cx="435" cy="410" r="12" fill="#9b3ce0"/>
+</g>
+<!-- title -->
+<g filter="url(#shadow)" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900">
+ <text x="256" y="390" font-size="66" fill="url(#gold)" stroke="#542100" stroke-width="11" paint-order="stroke">FRUIT</text>
+ <text x="256" y="454" font-size="67" fill="url(#blue)" stroke="#06162c" stroke-width="11" paint-order="stroke">RUN</text>
+</g>
+<path d="M220 74 L232 39 L256 58 L280 35 L293 74" fill="url(#gold)" stroke="#6c3300" stroke-width="6"/>
+</svg>

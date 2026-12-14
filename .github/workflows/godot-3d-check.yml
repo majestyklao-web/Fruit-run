@@ -17,6 +17,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The container image prepares Android export files under /root,
+      # while GitHub Actions runs Godot with HOME=/github/home.
+      - name: Restore Godot Android export environment
+        run: |
+          mkdir -p "$HOME/.local/share/godot" "$HOME/.config/godot"
+          test -d /root/.local/share/godot/export_templates/4.4.1.stable
+          cp -a /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
+          test -f /root/.config/godot/editor_settings-4.4.tres
+          cp /root/.config/godot/editor_settings-4.4.tres "$HOME/.config/godot/editor_settings-4.4.tres"
+          test -f /root/debug.keystore
+          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+          test -d /usr/lib/android-sdk/platform-tools
+
       - name: Import project and parse scripts
         run: godot --headless --editor --path godot --quit
 

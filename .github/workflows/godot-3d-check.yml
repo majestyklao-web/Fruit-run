@@ -25,8 +25,22 @@ jobs:
           test -d /root/.local/share/godot/export_templates/4.4.1.stable
           cp -a /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
           test -f /root/.config/godot/editor_settings-4.4.tres
-          cp /root/.config/godot/editor_settings-4.4.tres "$HOME/.config/godot/editor_settings-4.4.tres"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<'EOF'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/debug_keystore = "/root/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/force_system_user = false
+          export/android/timestamping_authority_url = ""
+          export/android/shutdown_adb_on_exit = true
+          EOF
           test -f /root/debug.keystore
+          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
           test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
           test -d /usr/lib/android-sdk/platform-tools
 

@@ -1,0 +1,22 @@
+name: Validate FRUIT RUN 3D
+
+on:
+  push:
+    branches: [next-gen-3d]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-3d-check.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import project and parse scripts
+        run: godot --headless --editor --path godot --quit
+      - name: Launch main scene headlessly
+        run: godot --headless --path godot --quit-after 3

@@ -128,6 +128,7 @@ func _build_player() -> void:
 	right_leg = _make_player_part("Right leg", CapsuleMesh.new(), Vector3(0.22, 0.48, 0), Vector3(0.24, 0.65, 0.25), Color(0.12, 0.16, 0.24))
 	left_arm = _make_player_part("Left arm", CapsuleMesh.new(), Vector3(-0.52, 1.35, 0), Vector3(0.19, 0.65, 0.19), Color(0.72, 0.43, 0.25))
 	right_arm = _make_player_part("Right arm", CapsuleMesh.new(), Vector3(0.52, 1.35, 0), Vector3(0.19, 0.65, 0.19), Color(0.72, 0.43, 0.25))
+	_build_combat_outfit()
 
 
 func _build_combat_outfit() -> void:
@@ -160,7 +161,7 @@ func _build_combat_outfit() -> void:
 	_make_player_part("Utility belt", belt, Vector3(0, 0.88, 0), Vector3.ONE, dark)
 	var buckle := BoxMesh.new()
 	buckle.size = Vector3(0.16, 0.12, 0.045)
-	_make_player_part("Amber belt buckle", buckle, Vector3(0, 0.88, -0.23), Vector3.ONE, trim)
+	_make_player_part("Amber belt buckle", buckle, Vector3(0, 0.88, 0.23), Vector3.ONE, trim)
 	_make_player_part("Left knee pad", SphereMesh.new(), Vector3(-0.22, 0.31, 0.13), Vector3(0.27, 0.20, 0.15), armor)
 	_make_player_part("Right knee pad", SphereMesh.new(), Vector3(0.22, 0.31, 0.13), Vector3(0.27, 0.20, 0.15), armor)
 	var boot_mesh := BoxMesh.new()

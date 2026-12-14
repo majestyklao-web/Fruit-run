@@ -50,9 +50,9 @@ func _build_world() -> void:
 
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 5.0, 10.5)
-	camera.look_at(Vector3(0, 1.0, -5), Vector3.UP)
 	camera.fov = 62
 	add_child(camera)
+	camera.look_at(Vector3(0, 1.0, -5), Vector3.UP)
 	camera.current = true
 
 	_make_box("Jungle path", Vector3(7.2, 0.25, 90), Vector3(0, -0.2, -34), Color(0.20, 0.31, 0.20))
@@ -104,7 +104,7 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Label.new()
-	hud.text = "FRUIT RUN 3D   •   FRUITS : 0\n← → changer de voie   •   ↑ sauter   •   ↓ glisser"
+	hud.text = "FRUIT RUN   •   SCORE : 0"
 	hud.position = Vector2(18, 18)
 	hud.add_theme_font_size_override("font_size", 18)
 	hud.add_theme_color_override("font_color", Color.WHITE)
@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 			if item.is_in_group("fruit"):
 				var points := 5 if item.is_in_group("rare_fruit") else 1
 				score += points
-				hud.text = "FRUIT RUN 3D   •   SCORE : %d\nFruit rare : +5   •   Glisse pour jouer" % score
+				hud.text = "FRUIT RUN   •   SCORE : %d" % score
 				objects.erase(item)
 				item.queue_free()
 			elif jump_time <= 0.05 and slide_time <= 0.05:
@@ -223,7 +223,7 @@ func _make_obstacle(lane_index: int) -> void:
 func _end_run() -> void:
 	game_over = true
 	player_visual.scale.y = 1.0
-	hud.text = "PARTIE TERMINÉE  •  SCORE : %d\nTouche l'écran pour recommencer." % score
+	hud.text = "PARTIE TERMINÉE  •  SCORE : %d\nTouche l'écran pour rejouer." % score
 
 func _restart_run() -> void:
 	for item in objects:
@@ -238,7 +238,7 @@ func _restart_run() -> void:
 	slide_time = 0.0
 	spawn_clock = 0.0
 	game_over = false
-	hud.text = "FRUIT RUN 3D   •   FRUITS : 0\n← → changer de voie   •   ↑ sauter   •   ↓ glisser"
+	hud.text = "FRUIT RUN   •   SCORE : 0"
 	_spawn_pattern()
 
 func _make_box(label: String, size_value: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:

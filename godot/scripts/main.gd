@@ -19,6 +19,8 @@ var elapsed := 0.0
 var spawn_clock := 0.0
 var score := 0
 var game_over := false
+var game_started := false
+var menu_layer: CanvasLayer
 var jump_time := 0.0
 var slide_time := 0.0
 var objects: Array[Node3D] = []
@@ -28,7 +30,7 @@ func _ready() -> void:
 	_build_world()
 	_build_player()
 	_build_hud()
-	_spawn_pattern()
+	_build_menu()
 
 func _build_world() -> void:
 	var world := WorldEnvironment.new()
@@ -111,10 +113,67 @@ func _build_hud() -> void:
 	hud.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	hud.add_theme_constant_override("shadow_offset_x", 2)
 	hud.add_theme_constant_override("shadow_offset_y", 2)
+	hud.visible = false
 	layer.add_child(hud)
 
+
+func _build_menu() -> void:
+	menu_layer = CanvasLayer.new()
+	add_child(menu_layer)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.015, 0.055, 0.045, 0.94)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu_layer.add_child(backdrop)
+
+	var panel := VBoxContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-160, -145)
+	panel.size = Vector2(320, 290)
+	panel.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_theme_constant_override("separation", 22)
+	menu_layer.add_child(panel)
+
+	var title := Label.new()
+	title.text = "FRUIT RUN"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.18))
+	panel.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "COURS • RÉCOLTE • COMBATS"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 15)
+	subtitle.add_theme_color_override("font_color", Color(0.88, 0.96, 0.90))
+	panel.add_child(subtitle)
+
+	var play_button := Button.new()
+	play_button.text = "JOUER"
+	play_button.custom_minimum_size = Vector2(260, 68)
+	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	play_button.add_theme_font_size_override("font_size", 25)
+	play_button.pressed.connect(_start_run)
+	panel.add_child(play_button)
+
+	var hint := Label.new()
+	hint.text = "Glisse à gauche ou à droite pour changer de voie"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 13)
+	hint.add_theme_color_override("font_color", Color(0.72, 0.83, 0.76))
+	panel.add_child(hint)
+
+func _start_run() -> void:
+	if game_started:
+		return
+	game_started = true
+	menu_layer.hide()
+	hud.visible = true
+	_spawn_pattern()
+
 func _process(delta: float) -> void:
-	if game_over:
+	if not game_started or game_over:
 		return
 
 	elapsed += delta
@@ -161,6 +220,8 @@ func _process(delta: float) -> void:
 		_spawn_pattern()
 
 func _input(event: InputEvent) -> void:
+	if not game_started:
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			touch_origin = event.position

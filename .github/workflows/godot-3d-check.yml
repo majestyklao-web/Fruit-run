@@ -30,6 +30,10 @@ jobs:
           test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
           test -d /usr/lib/android-sdk/platform-tools
 
+      - name: Install Android SDK platform and build tools
+        run: |
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Import project and parse scripts
         run: godot --headless --editor --path godot --quit
 

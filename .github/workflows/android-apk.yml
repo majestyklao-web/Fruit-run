@@ -7,7 +7,7 @@ on:
     paths:
       - 'index.html'
       - 'package.json'
-      - 'capacitor.config.ts'
+      - 'capacitor.config.json'
       - 'scripts/**'
       - '.github/workflows/android-apk.yml'
 

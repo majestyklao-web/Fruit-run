@@ -246,7 +246,8 @@ func _add_menu_button(label_text: String, callback: Callable, is_disabled: bool 
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override("font_size", 18)
 	button.disabled = is_disabled
-	button.pressed.connect(callback)
+	if callback.is_valid():
+		button.pressed.connect(callback)
 	menu_panel.add_child(button)
 
 func _show_main_menu() -> void:

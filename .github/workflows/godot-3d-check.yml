@@ -62,14 +62,14 @@ jobs:
 
       - name: Export Android debug APK
         run: |
-          mkdir -p build/android
+          mkdir -p godot/build/android
           godot --headless --verbose --path godot --export-debug "Android Debug" build/android/FRUIT-RUN-3D-debug.apk
-          test -s build/android/FRUIT-RUN-3D-debug.apk
+          test -s godot/build/android/FRUIT-RUN-3D-debug.apk
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: FRUIT-RUN-3D-debug
-          path: build/android/FRUIT-RUN-3D-debug.apk
+          path: godot/build/android/FRUIT-RUN-3D-debug.apk
           if-no-files-found: error
           retention-days: 14

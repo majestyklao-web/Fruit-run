@@ -103,6 +103,8 @@ func _on_auth_request_completed(result: int, response_code: int, _headers: Packe
 	var user_id := str(user_data.get("id", ""))
 	if player_username == "" and user_id.length() >= 6:
 		player_username = "Joueur" + user_id.substr(0, 6)
+	if not pending_score.is_empty():
+		pending_score["username"] = player_username
 	auth_config.set_value("auth", "refresh_token", refresh_token)
 	auth_config.set_value("auth", "username", player_username)
 	auth_config.save("user://fruit_run_auth.cfg")

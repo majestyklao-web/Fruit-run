@@ -1,10 +1,12 @@
 extends Node3D
 
-# Première base 3D jouable : géométrie provisoire, sans modèle final.
-# Les contrôles définitifs restent 100 % tactiles.
+# Prototype 3D tactile : personnage droit, course vers l'avant, trois voies.
+# Le modèle humain est provisoire ; le personnage final sera importé en GLB.
 const LANES := [-2.0, 0.0, 2.0]
 const RUN_SPEED := 13.0
 const SPAWN_Z := -34.0
+const SWIPE_MIN := 35.0
+
 var lane := 1
 var touch_origin := Vector2.ZERO
 var player: Node3D
@@ -16,6 +18,9 @@ var right_arm: MeshInstance3D
 var elapsed := 0.0
 var spawn_clock := 0.0
 var score := 0
+var game_over := false
+var jump_time := 0.0
+var slide_time := 0.0
 var objects: Array[Node3D] = []
 var hud: Label
 
@@ -39,7 +44,7 @@ func _build_world() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.25
+	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	add_child(sun)
 
@@ -59,7 +64,7 @@ func _build_world() -> void:
 			_make_tree(Vector3(float(side) * (5.0 + float(i % 3) * 0.5), 0, z))
 
 func _make_tree(pos: Vector3) -> void:
-	var trunk := _make_cylinder("Tree trunk", 0.28, 3.2, pos + Vector3(0, 1.6, 0), Color(0.28, 0.16, 0.09))
+	_make_cylinder("Tree trunk", 0.28, 3.2, pos + Vector3(0, 1.6, 0), Color(0.28, 0.16, 0.09))
 	var crown := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.35
@@ -67,7 +72,7 @@ func _make_tree(pos: Vector3) -> void:
 	crown.mesh = mesh
 	crown.position = pos + Vector3(0, 3.4, 0)
 	crown.scale = Vector3(1.0, 1.15, 0.9)
-	crown.material_override = _mat(Color(0.08, 0.34, 0.16), 0.85)
+	crown.material_override = _mat(Color(0.08, 0.34, 0.16), 0.0, 0.95)
 	add_child(crown)
 
 func _build_player() -> void:
@@ -99,22 +104,35 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Label.new()
-	hud.text = "FRUIT RUN 3D   •   FRUITS : 0\nGlisse ton doigt pour changer de voie, sauter ou glisser."
-	hud.position = Vector2(22, 22)
-	hud.add_theme_font_size_override("font_size", 20)
+	hud.text = "FRUIT RUN 3D   •   FRUITS : 0\n← → changer de voie   •   ↑ sauter   •   ↓ glisser"
+	hud.position = Vector2(18, 18)
+	hud.add_theme_font_size_override("font_size", 18)
 	hud.add_theme_color_override("font_color", Color.WHITE)
+	hud.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	hud.add_theme_constant_override("shadow_offset_x", 2)
+	hud.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(hud)
 
 func _process(delta: float) -> void:
+	if game_over:
+		return
+
 	elapsed += delta
 	spawn_clock += delta
+	jump_time = maxf(0.0, jump_time - delta)
+	slide_time = maxf(0.0, slide_time - delta)
 	player.position.x = move_toward(player.position.x, LANES[lane], delta * 12.0)
+
+	# Le torse reste vertical ; seuls les membres et le bassin animent la course.
 	var stride := sin(elapsed * 12.0) * 0.48
 	left_leg.rotation.x = stride
 	right_leg.rotation.x = -stride
 	left_arm.rotation.x = -stride * 0.75
 	right_arm.rotation.x = stride * 0.75
 	player_visual.position.y = abs(sin(elapsed * 12.0)) * 0.045
+	if jump_time > 0.0:
+		player_visual.position.y += sin((0.42 - jump_time) / 0.42 * PI) * 1.25
+	player_visual.scale.y = 0.72 if slide_time > 0.0 else 1.0
 
 	for item in objects.duplicate():
 		item.position.z += RUN_SPEED * delta
@@ -122,14 +140,18 @@ func _process(delta: float) -> void:
 			objects.erase(item)
 			item.queue_free()
 			continue
-		if abs(item.position.z - player.position.z) < 0.85 and abs(item.position.x - player.position.x) < 0.8:
+
+		var close_enough := absf(item.position.z - player.position.z) < 0.85 and absf(item.position.x - player.position.x) < 0.8
+		if close_enough:
 			if item.is_in_group("fruit"):
-				score += 1
-				hud.text = "FRUIT RUN 3D   •   FRUITS : %d\nGlisse ton doigt pour changer de voie, sauter ou glisser." % score
+				var points := 5 if item.is_in_group("rare_fruit") else 1
+				score += points
+				hud.text = "FRUIT RUN 3D   •   SCORE : %d\nFruit rare : +5   •   Glisse pour jouer" % score
 				objects.erase(item)
 				item.queue_free()
-			else:
-				hud.text = "Obstacle ! Évite-le avec un geste tactile.   •   FRUITS : %d" % score
+			elif jump_time <= 0.05 and slide_time <= 0.05:
+				_end_run()
+				return
 
 	if spawn_clock > 1.15:
 		spawn_clock = 0.0
@@ -140,36 +162,50 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			touch_origin = event.position
 		else:
+			if game_over:
+				_restart_run()
+			else:
+				_apply_swipe(event.position - touch_origin)
+	elif event is InputEventMouseButton:
+		if event.pressed:
+			touch_origin = event.position
+		elif game_over:
+			_restart_run()
+		else:
 			_apply_swipe(event.position - touch_origin)
-	elif event is InputEventMouseButton and event.pressed:
-		touch_origin = event.position
-	elif event is InputEventMouseButton and not event.pressed:
-		_apply_swipe(event.position - touch_origin)
 
 func _apply_swipe(delta: Vector2) -> void:
-	if delta.length() < 35:
+	if delta.length() < SWIPE_MIN:
 		return
-	if abs(delta.x) > abs(delta.y):
-		lane = clampi(lane + (1 if delta.x > 0 else -1), 0, 2)
+	if absf(delta.x) > absf(delta.y):
+		lane = clampi(lane + (1 if delta.x > 0.0 else -1), 0, 2)
+	elif delta.y < 0.0:
+		jump_time = 0.42
+		slide_time = 0.0
 	else:
-		# Animations de saut/glissade à connecter à la prochaine étape.
-		player_visual.position.y = 0.35 if delta.y < 0 else -0.12
+		slide_time = 0.55
+		jump_time = 0.0
 
 func _spawn_pattern() -> void:
 	var chosen_lane := randi_range(0, 2)
-	if randf() < 0.72:
-		_make_fruit(chosen_lane)
+	var roll := randf()
+	if roll < 0.68:
+		_make_fruit(chosen_lane, roll < 0.09)
 	else:
 		_make_obstacle(chosen_lane)
 
-func _make_fruit(lane_index: int) -> void:
+func _make_fruit(lane_index: int, rare: bool = false) -> void:
 	var fruit := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
-	mesh.radius = 0.42
-	mesh.height = 0.84
+	mesh.radius = 0.42 if not rare else 0.48
+	mesh.height = 0.84 if not rare else 0.96
 	fruit.mesh = mesh
 	fruit.position = Vector3(LANES[lane_index], 1.0, SPAWN_Z)
-	fruit.material_override = _mat(Color(1.0, 0.18, 0.12), 0.28, 0.1)
+	if rare:
+		fruit.material_override = _glow_mat(Color(1.0, 0.72, 0.08), Color(1.0, 0.48, 0.03))
+		fruit.add_to_group("rare_fruit")
+	else:
+		fruit.material_override = _mat(Color(1.0, 0.18, 0.12), 0.15, 0.22)
 	fruit.add_to_group("fruit")
 	add_child(fruit)
 	objects.append(fruit)
@@ -183,6 +219,27 @@ func _make_obstacle(lane_index: int) -> void:
 	obstacle.material_override = _mat(Color(0.36, 0.20, 0.09))
 	add_child(obstacle)
 	objects.append(obstacle)
+
+func _end_run() -> void:
+	game_over = true
+	player_visual.scale.y = 1.0
+	hud.text = "PARTIE TERMINÉE  •  SCORE : %d\nTouche l'écran pour recommencer." % score
+
+func _restart_run() -> void:
+	for item in objects:
+		item.queue_free()
+	objects.clear()
+	score = 0
+	lane = 1
+	player.position = Vector3(0, 0, 1.0)
+	player_visual.position = Vector3.ZERO
+	player_visual.scale = Vector3.ONE
+	jump_time = 0.0
+	slide_time = 0.0
+	spawn_clock = 0.0
+	game_over = false
+	hud.text = "FRUIT RUN 3D   •   FRUITS : 0\n← → changer de voie   •   ↑ sauter   •   ↓ glisser"
+	_spawn_pattern()
 
 func _make_box(label: String, size_value: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -213,4 +270,11 @@ func _mat(color: Color, metallic_value: float = 0.0, roughness_value: float = 0.
 	material.albedo_color = color
 	material.metallic = metallic_value
 	material.roughness = roughness_value
+	return material
+
+func _glow_mat(color: Color, glow: Color) -> StandardMaterial3D:
+	var material := _mat(color, 0.25, 0.18)
+	material.emission_enabled = true
+	material.emission = glow
+	material.emission_energy_multiplier = 1.8
 	return material

@@ -6,6 +6,9 @@ config/icon="res://assets/fruit_run_icon.svg"
 config/name="FRUIT RUN NEXT GEN"
 run/main_scene="res://scenes/main.tscn"
 
+[display]
+window/handheld/orientation=1
+
 [rendering]
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="mobile"

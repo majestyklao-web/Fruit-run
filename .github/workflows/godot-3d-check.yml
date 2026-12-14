@@ -1,4 +1,4 @@
-name: Validate FRUIT RUN 3D
+name: Validate and build FRUIT RUN 3D Android
 
 on:
   push:
@@ -9,14 +9,30 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
+  validate-and-build:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Import project and parse scripts
         run: godot --headless --editor --path godot --quit
+
       - name: Launch main scene headlessly
         run: godot --headless --path godot --quit-after 3
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --verbose --path godot --export-debug "Android Debug" build/android/FRUIT-RUN-3D-debug.apk
+          test -s build/android/FRUIT-RUN-3D-debug.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FRUIT-RUN-3D-debug
+          path: build/android/FRUIT-RUN-3D-debug.apk
+          if-no-files-found: error
+          retention-days: 14

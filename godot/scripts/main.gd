@@ -429,6 +429,8 @@ func _show_ads_menu() -> void:
 func _start_run() -> void:
 	if game_started:
 		return
+	if access_token == "" and is_instance_valid(auth_request) and auth_request.get_http_client_status() == HTTPClient.STATUS_DISCONNECTED:
+		_request_auth("signup")
 	game_started = true
 	menu_layer.hide()
 	hud.visible = true
@@ -557,6 +559,7 @@ func _end_run() -> void:
 		hud.text += "\nConnexion au classement..."
 
 func _restart_run() -> void:
+	elapsed = 0.0
 	for item in objects:
 		item.queue_free()
 	objects.clear()

@@ -31,6 +31,14 @@ var objects: Array[Node3D] = []
 var hud: Label
 var leaderboard_request: HTTPRequest
 var leaderboard_label: Label
+var auth_request: HTTPRequest
+var score_request: HTTPRequest
+var auth_flow := ""
+var access_token := ""
+var refresh_token := ""
+var player_username := ""
+var pending_score: Dictionary = {}
+var auth_config := ConfigFile.new()
 
 func _ready() -> void:
 	_build_world()
@@ -41,6 +49,86 @@ func _ready() -> void:
 	leaderboard_request.timeout = 12.0
 	leaderboard_request.request_completed.connect(_on_leaderboard_request_completed)
 	add_child(leaderboard_request)
+	auth_request = HTTPRequest.new()
+	auth_request.timeout = 15.0
+	auth_request.request_completed.connect(_on_auth_request_completed)
+	add_child(auth_request)
+	score_request = HTTPRequest.new()
+	score_request.timeout = 15.0
+	score_request.request_completed.connect(_on_score_request_completed)
+	add_child(score_request)
+	_load_or_create_player_session()
+
+func _load_or_create_player_session() -> void:
+	var load_error := auth_config.load("user://fruit_run_auth.cfg")
+	if load_error == OK:
+		refresh_token = str(auth_config.get_value("auth", "refresh_token", ""))
+		player_username = str(auth_config.get_value("auth", "username", ""))
+	if refresh_token != "":
+		_request_auth("refresh")
+	else:
+		_request_auth("signup")
+
+func _request_auth(flow: String) -> void:
+	if auth_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	auth_flow = flow
+	var endpoint := SUPABASE_URL + "/auth/v1/signup"
+	var payload := "{}"
+	if flow == "refresh":
+		endpoint = SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token"
+		payload = JSON.stringify({"refresh_token": refresh_token})
+	var headers := PackedStringArray(["apikey: " + SUPABASE_PUBLISHABLE_KEY, "Content-Type: application/json"])
+	var err := auth_request.request(endpoint, headers, HTTPClient.METHOD_POST, payload)
+	if err != OK:
+		print("FRUIT RUN auth request could not start: ", err)
+
+func _on_auth_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if result != HTTPRequest.RESULT_SUCCESS or response_code < 200 or response_code >= 300:
+		if auth_flow == "refresh":
+			refresh_token = ""
+			_request_auth("signup")
+		else:
+			print("FRUIT RUN sign-in unavailable. Check anonymous sign-ins in Supabase. HTTP ", response_code)
+			if not pending_score.is_empty():
+				hud.text = "SCORE NON ENREGISTRÉ\nConnexion indisponible. Réessaie plus tard."
+		return
+	var response: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if not response is Dictionary or not response.has("access_token"):
+		print("FRUIT RUN auth response missing access token")
+		return
+	access_token = str(response.get("access_token", ""))
+	refresh_token = str(response.get("refresh_token", ""))
+	var user_data: Dictionary = response.get("user", {})
+	var user_id := str(user_data.get("id", ""))
+	if player_username == "" and user_id.length() >= 6:
+		player_username = "Joueur" + user_id.substr(0, 6)
+	auth_config.set_value("auth", "refresh_token", refresh_token)
+	auth_config.set_value("auth", "username", player_username)
+	auth_config.save("user://fruit_run_auth.cfg")
+	if not pending_score.is_empty():
+		_submit_pending_score()
+
+func _submit_pending_score() -> void:
+	if pending_score.is_empty() or access_token == "":
+		return
+	if score_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	var headers := PackedStringArray(["apikey: " + SUPABASE_PUBLISHABLE_KEY, "Authorization: Bearer " + access_token, "Content-Type: application/json"])
+	var err := score_request.request(SUPABASE_URL + "/functions/v1/submit-score", headers, HTTPClient.METHOD_POST, JSON.stringify(pending_score))
+	if err != OK:
+		print("FRUIT RUN score request could not start: ", err)
+
+func _on_score_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+		pending_score.clear()
+		print("FRUIT RUN score synchronized")
+		if is_instance_valid(hud) and game_over:
+			hud.text += "\nScore synchronisé au classement !"
+	else:
+		print("FRUIT RUN score sync failed: HTTP ", response_code, " ", body.get_string_from_utf8())
+		if is_instance_valid(hud) and game_over:
+			hud.text += "\nScore non synchronisé. Vérifie la connexion."
 
 func _build_world() -> void:
 	var world := WorldEnvironment.new()
@@ -460,6 +548,11 @@ func _end_run() -> void:
 	game_over = true
 	player_visual.scale.y = 1.0
 	hud.text = "PARTIE TERMINÉE  •  SCORE : %d\nTouche l'écran pour rejouer." % score
+	pending_score = {"score": score, "distance_m": int(elapsed * RUN_SPEED), "coins": 0, "duration_ms": int(elapsed * 1000.0), "username": player_username if player_username != "" else "JoueurTemp"}
+	if access_token != "":
+		_submit_pending_score()
+	else:
+		hud.text += "\nConnexion au classement..."
 
 func _restart_run() -> void:
 	for item in objects:

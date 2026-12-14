@@ -256,6 +256,7 @@ func _show_main_menu() -> void:
 	_add_menu_button("PERSONNAGES", _show_character_menu)
 	_add_menu_button("RÉCOMPENSE QUOTIDIENNE", _show_daily_menu)
 	_add_menu_button("RÉCOMPENSES PUBLICITAIRES", _show_ads_menu)
+	_add_menu_button("CLASSEMENT GÉNÉRAL", _show_leaderboard_menu)
 
 func _show_character_menu() -> void:
 	_make_menu_panel("PERSONNAGES", "Personnage choisi : " + selected_character)
@@ -270,6 +271,17 @@ func _show_character_menu() -> void:
 func _select_character(character_name: String) -> void:
 	selected_character = character_name
 	_show_character_menu()
+
+func _show_leaderboard_menu() -> void:
+	_make_menu_panel("CLASSEMENT GÉNÉRAL", "Les meilleurs coureurs de FRUIT RUN")
+	var info := Label.new()
+	info.text = "TOP JOUEURS\n\nLe classement mondial arrive bientôt.\nLes scores seront vérifiés et synchronisés\navec le serveur pour garantir un classement juste.\n\nTon rang personnel sera affiché ici."
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_font_size_override("font_size", 16)
+	info.add_theme_color_override("font_color", Color(0.92, 0.96, 0.92))
+	menu_panel.add_child(info)
+	_add_menu_button("RETOUR", _show_main_menu)
 
 func _show_daily_menu() -> void:
 	_make_menu_panel("CADEAU QUOTIDIEN", "Une récompense chaque jour de connexion.")

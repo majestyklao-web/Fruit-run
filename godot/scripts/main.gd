@@ -121,7 +121,10 @@ func _process(delta: float) -> void:
 	spawn_clock += delta
 	jump_time = maxf(0.0, jump_time - delta)
 	slide_time = maxf(0.0, slide_time - delta)
-	player.position.x = move_toward(player.position.x, LANES[lane], delta * 12.0)
+	var target_x := LANES[lane]
+	player.position.x = move_toward(player.position.x, target_x, delta * 18.0)
+	if absf(player.position.x - target_x) < 0.035:
+		player.position.x = target_x
 
 	# Le torse reste vertical ; seuls les membres et le bassin animent la course.
 	var stride := sin(elapsed * 12.0) * 0.48

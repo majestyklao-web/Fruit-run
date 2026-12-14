@@ -140,19 +140,19 @@ func _build_combat_outfit() -> void:
 	# Plastron et sangles frontales.
 	var chest := BoxMesh.new()
 	chest.size = Vector3(0.78, 0.48, 0.16)
-	_make_player_part("Tactical chest plate", chest, Vector3(0, 1.48, -0.285), Vector3.ONE, armor)
+	_make_player_part("Tactical chest plate", chest, Vector3(0, 1.48, 0.285), Vector3.ONE, armor)
 	var strap_left := BoxMesh.new()
 	strap_left.size = Vector3(0.10, 0.62, 0.10)
-	_make_player_part("Left vest strap", strap_left, Vector3(-0.23, 1.48, -0.30), Vector3.ONE, dark)
+	_make_player_part("Left vest strap", strap_left, Vector3(-0.23, 1.48, 0.30), Vector3.ONE, dark)
 	var strap_right := BoxMesh.new()
 	strap_right.size = Vector3(0.10, 0.62, 0.10)
-	_make_player_part("Right vest strap", strap_right, Vector3(0.23, 1.48, -0.30), Vector3.ONE, dark)
+	_make_player_part("Right vest strap", strap_right, Vector3(0.23, 1.48, 0.30), Vector3.ONE, dark)
 
 	# Épaulières et protections des avant-bras.
 	_make_player_part("Left shoulder pad", SphereMesh.new(), Vector3(-0.52, 1.67, -0.02), Vector3(0.29, 0.22, 0.27), armor)
 	_make_player_part("Right shoulder pad", SphereMesh.new(), Vector3(0.52, 1.67, -0.02), Vector3(0.29, 0.22, 0.27), armor)
-	_make_player_part("Left forearm guard", CapsuleMesh.new(), Vector3(-0.57, 1.08, -0.04), Vector3(0.22, 0.38, 0.22), dark)
-	_make_player_part("Right forearm guard", CapsuleMesh.new(), Vector3(0.57, 1.08, -0.04), Vector3(0.22, 0.38, 0.22), dark)
+	_make_player_part("Left forearm guard", CapsuleMesh.new(), Vector3(-0.57, 1.08, 0.04), Vector3(0.22, 0.38, 0.22), dark)
+	_make_player_part("Right forearm guard", CapsuleMesh.new(), Vector3(0.57, 1.08, 0.04), Vector3(0.22, 0.38, 0.22), dark)
 
 	# Ceinture, poches, genouillères et bottes.
 	var belt := BoxMesh.new()
@@ -161,18 +161,18 @@ func _build_combat_outfit() -> void:
 	var buckle := BoxMesh.new()
 	buckle.size = Vector3(0.16, 0.12, 0.045)
 	_make_player_part("Amber belt buckle", buckle, Vector3(0, 0.88, -0.23), Vector3.ONE, trim)
-	_make_player_part("Left knee pad", SphereMesh.new(), Vector3(-0.22, 0.31, -0.13), Vector3(0.27, 0.20, 0.15), armor)
-	_make_player_part("Right knee pad", SphereMesh.new(), Vector3(0.22, 0.31, -0.13), Vector3(0.27, 0.20, 0.15), armor)
+	_make_player_part("Left knee pad", SphereMesh.new(), Vector3(-0.22, 0.31, 0.13), Vector3(0.27, 0.20, 0.15), armor)
+	_make_player_part("Right knee pad", SphereMesh.new(), Vector3(0.22, 0.31, 0.13), Vector3(0.27, 0.20, 0.15), armor)
 	var boot_mesh := BoxMesh.new()
 	boot_mesh.size = Vector3(0.32, 0.18, 0.48)
-	_make_player_part("Left combat boot", boot_mesh, Vector3(-0.22, 0.10, -0.12), Vector3.ONE, dark)
-	_make_player_part("Right combat boot", boot_mesh, Vector3(0.22, 0.10, -0.12), Vector3.ONE, dark)
-	_make_player_part("Left boot accent", SphereMesh.new(), Vector3(-0.22, 0.15, -0.31), Vector3(0.18, 0.055, 0.06), trim)
-	_make_player_part("Right boot accent", SphereMesh.new(), Vector3(0.22, 0.15, -0.31), Vector3(0.18, 0.055, 0.06), trim)
+	_make_player_part("Left combat boot", boot_mesh, Vector3(-0.22, 0.10, 0.12), Vector3.ONE, dark)
+	_make_player_part("Right combat boot", boot_mesh, Vector3(0.22, 0.10, 0.12), Vector3.ONE, dark)
+	_make_player_part("Left boot accent", SphereMesh.new(), Vector3(-0.22, 0.15, 0.31), Vector3(0.18, 0.055, 0.06), trim)
+	_make_player_part("Right boot accent", SphereMesh.new(), Vector3(0.22, 0.15, 0.31), Vector3(0.18, 0.055, 0.06), trim)
 
 	# Casque audio et mèches/tresses stylisées conservés autour de la tête.
-	_make_player_part("Left headphone", SphereMesh.new(), Vector3(-0.29, 2.14, -0.02), Vector3(0.16, 0.22, 0.18), metal)
-	_make_player_part("Right headphone", SphereMesh.new(), Vector3(0.29, 2.14, -0.02), Vector3(0.16, 0.22, 0.18), metal)
+	_make_player_part("Left headphone", SphereMesh.new(), Vector3(-0.29, 2.14, 0.02), Vector3(0.16, 0.22, 0.18), metal)
+	_make_player_part("Right headphone", SphereMesh.new(), Vector3(0.29, 2.14, 0.02), Vector3(0.16, 0.22, 0.18), metal)
 	for braid_index in range(4):
 		var side := -1.0 if braid_index < 2 else 1.0
 		var offset := float(braid_index % 2) * 0.16

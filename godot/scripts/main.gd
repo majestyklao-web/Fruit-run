@@ -6,6 +6,8 @@ const LANES := [-2.0, 0.0, 2.0]
 const RUN_SPEED := 13.0
 const SPAWN_Z := -34.0
 const SWIPE_MIN := 35.0
+const SUPABASE_URL := "https://ivmqfksynkbwhlmyfpxe.supabase.co"
+const SUPABASE_PUBLISHABLE_KEY := "sb_publishable_NuT4Kdvt8C-g2-StSM7Ueg_jP9f4T6E"
 
 var lane := 1
 var touch_origin := Vector2.ZERO
@@ -27,12 +29,18 @@ var jump_time := 0.0
 var slide_time := 0.0
 var objects: Array[Node3D] = []
 var hud: Label
+var leaderboard_request: HTTPRequest
+var leaderboard_label: Label
 
 func _ready() -> void:
 	_build_world()
 	_build_player()
 	_build_hud()
 	_build_menu()
+	leaderboard_request = HTTPRequest.new()
+	leaderboard_request.timeout = 12.0
+	leaderboard_request.request_completed.connect(_on_leaderboard_request_completed)
+	add_child(leaderboard_request)
 
 func _build_world() -> void:
 	var world := WorldEnvironment.new()
@@ -273,15 +281,50 @@ func _select_character(character_name: String) -> void:
 	_show_character_menu()
 
 func _show_leaderboard_menu() -> void:
-	_make_menu_panel("CLASSEMENT GÉNÉRAL", "Les meilleurs coureurs de FRUIT RUN")
-	var info := Label.new()
-	info.text = "TOP JOUEURS\n\nLe classement mondial arrive bientôt.\nLes scores seront vérifiés et synchronisés\navec le serveur pour garantir un classement juste.\n\nTon rang personnel sera affiché ici."
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_theme_font_size_override("font_size", 16)
-	info.add_theme_color_override("font_color", Color(0.92, 0.96, 0.92))
-	menu_panel.add_child(info)
+	_make_menu_panel("CLASSEMENT GÉNÉRAL", "TOP 10 DES MEILLEURS COUREURS")
+	leaderboard_label = Label.new()
+	leaderboard_label.text = "Chargement du classement..."
+	leaderboard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	leaderboard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	leaderboard_label.add_theme_font_size_override("font_size", 15)
+	leaderboard_label.add_theme_color_override("font_color", Color(0.96, 0.97, 0.90))
+	leaderboard_label.custom_minimum_size = Vector2(290, 220)
+	menu_panel.add_child(leaderboard_label)
+	_add_menu_button("ACTUALISER", _refresh_leaderboard)
 	_add_menu_button("RETOUR", _show_main_menu)
+	_refresh_leaderboard()
+
+func _refresh_leaderboard() -> void:
+	if not is_instance_valid(leaderboard_request) or leaderboard_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	if is_instance_valid(leaderboard_label):
+		leaderboard_label.text = "Chargement du classement..."
+	var endpoint := SUPABASE_URL + "/rest/v1/leaderboard?select=rank,username,best_score,best_distance_m,total_runs&order=rank.asc&limit=10"
+	var headers := PackedStringArray(["apikey: " + SUPABASE_PUBLISHABLE_KEY, "Accept: application/json"])
+	var error := leaderboard_request.request(endpoint, headers, HTTPClient.METHOD_GET)
+	if error != OK and is_instance_valid(leaderboard_label):
+		leaderboard_label.text = "Impossible de contacter le classement. Réessaie."
+
+func _on_leaderboard_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if not is_instance_valid(leaderboard_label):
+		return
+	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
+		leaderboard_label.text = "Classement indisponible. Vérifie ta connexion puis actualise."
+		return
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if not parsed is Array:
+		leaderboard_label.text = "Réponse du classement invalide. Réessaie."
+		return
+	if parsed.is_empty():
+		leaderboard_label.text = "Aucun score validé pour le moment.\n\nSois le premier à entrer dans le classement !"
+		return
+	var lines := PackedStringArray(["TOP 10 FRUIT RUN", ""])
+	for entry in parsed:
+		var position := int(entry.get("rank", 0))
+		var username := str(entry.get("username", "Joueur"))
+		var best_score := int(entry.get("best_score", 0))
+		lines.append("%d. %s — %d pts" % [position, username, best_score])
+	leaderboard_label.text = "\n".join(lines)
 
 func _show_daily_menu() -> void:
 	_make_menu_panel("CADEAU QUOTIDIEN", "Une récompense chaque jour de connexion.")
